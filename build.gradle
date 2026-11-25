@@ -3,7 +3,6 @@ plugins {
     id 'idea'
     id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
     id 'org.parchmentmc.librarian.forgegradle' version '1.+'
-    id 'org.spongepowered.mixin' version '0.7.+'
 }
 
 version = mod_version
@@ -17,7 +16,6 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
     copyIdeResources = true
     runs {
         configureEach {
@@ -28,6 +26,7 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
+            // 第三方模组（例如 Touhou Little Maid）的 mixin refmap 在开发环境下需要重映射
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             // 控制台彩色打印
@@ -58,15 +57,6 @@ minecraft {
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
     exclude '.cache/**'
-}
-
-mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
-    config "${mod_id}.mixins.json"
-
-    debug.verbose = true
-    debug.export = true
-    hotSwap = true
 }
 
 repositories {
@@ -105,13 +95,13 @@ repositories {
         }
     }
     maven {
-        url = "https://maven.architectury.dev"
+        url "https://maven.architectury.dev"
         content {
             includeGroup "dev.architectury"
         }
     }
     maven {
-        url = "https://maven.shedaniel.me"
+        url "https://maven.shedaniel.me"
     }
     maven {
         name = "TerraformersMC"
@@ -125,17 +115,36 @@ repositories {
         }
     }
     maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
+    mavenCentral()
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     // Touhou Little Maid
     implementation fg.deobf("curse.maven:touhou-little-maid-355044:8061847")
 
     // Jade
     implementation fg.deobf("maven.modrinth:jade:11.13.1+forge")
+
+    // Spice of Life: Carrot Edition (optional at runtime)
+    implementation fg.deobf("curse.maven:spice-of-life-carrot-edition-277616:4888575")
+
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+configurations {
+    testCompileClasspath.extendsFrom(compileClasspath)
+    testRuntimeClasspath.extendsFrom(runtimeClasspath)
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -149,11 +158,11 @@ tasks.named('processResources', ProcessResources).configure {
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description        : mod_description
+            mod_authors            : mod_authors
     ]
 
     inputs.properties replaceProperties
+    filteringCharset = 'UTF-8'
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties + [project: project]
     }
@@ -171,6 +180,9 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '20000']
+    options.fork = true
+    options.forkOptions.jvmArgs = ['-Duser.language=en', '-Duser.country=US']
 }
 
 java {

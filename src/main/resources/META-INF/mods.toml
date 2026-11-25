@@ -7,8 +7,10 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
-description = '''${mod_description}'''
-logoFile = "logo.png"
+description = '''女仆的生活也需要一些美食的调味。'''
+logoFile = "icon.png"
+displayURL = "https://github.com/MasterMarisa/Spice-of-Life-Maid"
+issueTrackerURL = "https://github.com/MasterMarisa/Spice-of-Life-Maid/issues"
 
 [[dependencies."${mod_id}"]]
 modId = "forge"
@@ -22,4 +24,25 @@ modId = "minecraft"
 mandatory = true
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "touhou_little_maid"
+mandatory = true
+versionRange = "[1.5.3,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "jade"
+mandatory = false
+versionRange = "[11.13.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "solcarrot"
+mandatory = false
+versionRange = "[1.15,1.16)"
+ordering = "AFTER"
 side = "BOTH"
