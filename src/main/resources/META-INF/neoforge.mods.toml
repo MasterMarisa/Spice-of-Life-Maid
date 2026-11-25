@@ -7,8 +7,10 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
-description = '''${mod_description}'''
-logoFile = "logo.png"
+description = '''女仆的生活也需要一些美食的调味。'''
+logoFile = "icon.png"
+displayURL = "https://github.com/MasterMarisa/Spice-of-Life-Maid"
+issueTrackerURL = "https://github.com/MasterMarisa/Spice-of-Life-Maid/issues"
 
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
@@ -27,7 +29,20 @@ side = "BOTH"
 [[dependencies."${mod_id}"]]
 modId = "touhou_little_maid"
 type = "required"
-versionRange = "[1.4.0,)"
+versionRange = "[1.5.3,)"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies."${mod_id}"]]
+modId = "jade"
+type = "optional"
+versionRange = "[11.13.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "solcarrot"
+type = "optional"
+versionRange = "[1.16.6,1.17)"
+ordering = "AFTER"
+side = "BOTH"

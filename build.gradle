@@ -70,6 +70,17 @@ sourceSets.main.resources {
 }
 
 repositories {
+
+    exclusiveContent {
+        forRepository {
+            mavenCentral()
+        }
+        filter {
+            includeGroupByRegex "org\\.junit.*"
+            includeGroupByRegex "org\\.opentest4j.*"
+            includeGroupByRegex "org\\.apiguardian.*"
+        }
+    }
     maven {
         name = "Modrinth"
         url = "https://api.modrinth.com/maven"
@@ -125,14 +136,28 @@ repositories {
 }
 
 dependencies {
-    // Touhou Little Maid
+
     implementation "maven.modrinth:R0bDWFAW:tXG1TkGx"
 
-    // SOL Carrot
     implementation "curse.maven:spice-of-life-carrot-edition-277616:7374098"
 
-    // Jade
     implementation "maven.modrinth:nvQzSEkH:eYz2YBGT"
+
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+}
+
+configurations {
+    testCompileClasspath.extendsFrom(compileClasspath)
+    testRuntimeClasspath.extendsFrom(runtimeClasspath)
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -147,9 +172,10 @@ tasks.named('processResources', ProcessResources).configure {
             mod_license            : mod_license,
             mod_version            : mod_version,
             mod_authors            : mod_authors,
-            mod_description        : mod_description,
     ]
     inputs.properties replaceProperties
+
+    filteringCharset = 'UTF-8'
     filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
         expand replaceProperties
     }
