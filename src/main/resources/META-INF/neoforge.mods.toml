@@ -1,39 +1,33 @@
-modLoader="javafml"
-loaderVersion="${loader_version_range}"
-license="${mod_license}"
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
 
 [[mods]]
-modId="solmaid"
-version="1.0.1"
-displayName="Spice of Life: Maid"
-logoFile="icon.png"
-authors="摸里傻"
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''${mod_description}'''
+logoFile = "logo.png"
 
-description='''
-女仆的生活也需要一些美食的调味
-'''
+[[dependencies."${mod_id}"]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
 
-[[mixins]]
-config="solmaid.mixins.json"
+[[dependencies."${mod_id}"]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
 
-[[dependencies."solmaid"]]
-    modId="neoforge"
-    type="required"
-    versionRange="[${neo_version},)"
-    ordering="NONE"
-    side="BOTH"
-
-[[dependencies."solmaid"]]
-    modId="minecraft"
-    type="required"
-    versionRange="${minecraft_version_range}"
-    ordering="NONE"
-    side="BOTH"
-
-[[dependencies."solmaid"]]
-    modId="touhou_little_maid"
-    type="required"
-    versionRange="[1.4.6,)"
-    ordering="NONE"
-    side="BOTH"
+[[dependencies."${mod_id}"]]
+modId = "touhou_little_maid"
+type = "required"
+versionRange = "[1.4.0,)"
+ordering = "NONE"
+side = "BOTH"
 
