@@ -1,27 +1,29 @@
-package com.mastermarisa.solmaid.data;
+package com.mastermarisa.solmaid.entity;
 
+import com.github.tartaricacid.touhoulittlemaid.api.entity.data.TaskDataKey;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.mastermarisa.solmaid.SOLMaid;
 import com.mastermarisa.solmaid.init.InitConfig;
+import com.mastermarisa.solmaid.init.InitTaskDataKeys;
 import com.mastermarisa.solmaid.utils.AttributeUtils;
 import com.mastermarisa.solmaid.utils.EncodeUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.OutgoingChatMessage;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.minecraftforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.stream.Collector;
 
@@ -31,18 +33,6 @@ public class FoodRecord implements INBTSerializable<CompoundTag> {
 
     public FoodRecord() {
         recorded = new ConcurrentSkipListSet<String>();
-        reached = -1;
-    }
-
-    public FoodRecord copy() {
-        FoodRecord c = new FoodRecord();
-        c.recorded = new ConcurrentSkipListSet<>(recorded);
-        c.reached = reached;
-        return c;
-    }
-
-    public void reset() {
-        recorded = new ConcurrentSkipListSet<>();
         reached = -1;
     }
 
@@ -72,7 +62,7 @@ public class FoodRecord implements INBTSerializable<CompoundTag> {
             player.sendChatMessage(
                     new OutgoingChatMessage.Disguised(
                             Component.translatable("message.solmaid.milestone_achieved",
-                            Component.translatable("message.solmaid.hearts",InitConfig.HP())).withStyle(ChatFormatting.AQUA)
+                                    Component.translatable("message.solmaid.hearts",InitConfig.HP())).withStyle(ChatFormatting.AQUA)
                     ),
                     false,
                     ChatType.bind(ChatType.CHAT, player)
@@ -118,14 +108,14 @@ public class FoodRecord implements INBTSerializable<CompoundTag> {
         recorded = recorded.stream().
                 dropWhile(str -> EncodeUtils.decode(str) == null).
                 collect(Collector.of(
-                ConcurrentSkipListSet::new,
-                ConcurrentSkipListSet::add,
-                (l,l1) -> {
-                    ConcurrentSkipListSet<String> set = new ConcurrentSkipListSet<>(l);
-                    set.addAll(l1);
-                    return set;
-                }
-        ));
+                        ConcurrentSkipListSet::new,
+                        ConcurrentSkipListSet::add,
+                        (l,l1) -> {
+                            ConcurrentSkipListSet<String> set = new ConcurrentSkipListSet<>(l);
+                            set.addAll(l1);
+                            return set;
+                        }
+                ));
         reached = resolveReached();
         AttributeUtils.updateAttributes(maid);
     }
@@ -151,7 +141,7 @@ public class FoodRecord implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         EncodeUtils.writeStringSet(tag, recorded, "recorded");
         tag.putInt("reached", reached);
@@ -159,26 +149,36 @@ public class FoodRecord implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+    public void deserializeNBT(CompoundTag tag) {
         recorded = EncodeUtils.readStringSet(tag, "recorded");
         reached = tag.getInt("reached");
     }
 
-    public static class Syncer implements AttachmentSyncHandler<FoodRecord> {
+    public static FoodRecord getOrCreate(EntityMaid maid) {
+        FoodRecord foodRecord = maid.getData(InitTaskDataKeys.FOOD_RECORD);
+        if (foodRecord == null) {
+            foodRecord = new FoodRecord();
+            maid.setData(InitTaskDataKeys.FOOD_RECORD, foodRecord);
+        }
+        return foodRecord;
+    }
+
+    public static class DATA_KEY implements TaskDataKey<FoodRecord> {
+        private static final ResourceLocation KEY = SOLMaid.resourceLocation("food_record");
+
         @Override
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf, FoodRecord foodRecord, boolean b) {
-            registryFriendlyByteBuf.writeCollection(foodRecord.recorded, FriendlyByteBuf::writeUtf);
-            registryFriendlyByteBuf.writeInt(foodRecord.reached);
+        public ResourceLocation getKey() { return KEY; }
+
+        @Override
+        public CompoundTag writeSaveData(FoodRecord foodRecord) {
+            return foodRecord.serializeNBT();
         }
 
         @Override
-        public @Nullable FoodRecord read(IAttachmentHolder iAttachmentHolder, RegistryFriendlyByteBuf registryFriendlyByteBuf, @Nullable FoodRecord foodRecord) {
-            if (foodRecord == null) foodRecord = new FoodRecord();
-            foodRecord.recorded = new ConcurrentSkipListSet<>(new ArrayList<>(registryFriendlyByteBuf.readCollection(ArrayList::new, FriendlyByteBuf::readUtf)));
-            foodRecord.reached = registryFriendlyByteBuf.readInt();
+        public FoodRecord readSaveData(CompoundTag compoundTag) {
+            FoodRecord foodRecord = new FoodRecord();
+            foodRecord.deserializeNBT(compoundTag);
             return foodRecord;
         }
     }
-
-    public static final AttachmentType<FoodRecord> TYPE = AttachmentType.serializable(FoodRecord::new).sync(new Syncer()).build();
 }

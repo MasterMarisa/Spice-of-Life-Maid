@@ -8,8 +8,7 @@ import com.mastermarisa.solmaid.client.gui.screen.elements.FoodViewPage;
 import com.mastermarisa.solmaid.client.gui.screen.elements.PageFlipButton;
 import com.mastermarisa.solmaid.client.gui.screen.elements.TotalViewPage;
 import com.mastermarisa.solmaid.client.gui.screen.elements.UIPage;
-import com.mastermarisa.solmaid.data.FoodRecord;
-import com.mastermarisa.solmaid.utils.FilterHelper;
+import com.mastermarisa.solmaid.entity.FoodRecord;
 import com.mastermarisa.solmaid.utils.ItemHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -18,8 +17,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,8 +72,8 @@ public class FoodListScreen extends Screen implements PageFlipButton.Pageable {
 
     public FoodListScreen(EntityMaid maid){
         super(Component.empty());
-        this.foodList = maid.getData(FoodRecord.TYPE);
-        allFoodList = ItemHelper.allFoods.stream().filter(i -> FilterHelper.filter(new ItemStack(i))).toList();
+        this.foodList = FoodRecord.getOrCreate(maid);
+        allFoodList = ItemHelper.allFoods;
 
         initPages();
         initButtons();
@@ -89,6 +88,7 @@ public class FoodListScreen extends Screen implements PageFlipButton.Pageable {
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
+        renderBackground(graphics);
 
         if (curPage != null) UIElement.render(graphics,curPage,mouseX,mouseY);
         UIElement.render(graphics,UIPageNumber,mouseX,mouseY);
@@ -98,13 +98,13 @@ public class FoodListScreen extends Screen implements PageFlipButton.Pageable {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if (scrollY > 0) {
             switchToPage(getCurrentPageNumber() - 1);
         } else if (scrollY < 0) {
             switchToPage(getCurrentPageNumber() + 1);
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override

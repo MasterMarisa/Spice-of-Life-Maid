@@ -2,21 +2,22 @@ package com.mastermarisa.solmaid.event;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.solmaid.SOLMaid;
-import com.mastermarisa.solmaid.data.FoodRecord;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import com.mastermarisa.solmaid.entity.FoodRecord;
+import com.mastermarisa.solmaid.init.InitTaskDataKeys;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = SOLMaid.MOD_ID)
+@Mod.EventBusSubscriber(modid = SOLMaid.MOD_ID)
 public class OnMaidJoin {
     @SubscribeEvent
     public static void onMaidJoinWorld(EntityJoinLevelEvent event){
         if (event.getLevel().isClientSide()) return;
 
-        if(event.getEntity() instanceof EntityMaid maid) {
-            FoodRecord record = maid.getData(FoodRecord.TYPE);
+        if(event.getEntity() instanceof EntityMaid maid){
+            FoodRecord record = FoodRecord.getOrCreate(maid);
             record.resolveAvailability(maid);
-            maid.setData(FoodRecord.TYPE, record);
+            maid.setAndSyncData(InitTaskDataKeys.FOOD_RECORD, record);
         }
     }
 }

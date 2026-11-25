@@ -8,7 +8,6 @@ import com.mastermarisa.solmaid.client.gui.elements.UIImage;
 import com.mastermarisa.solmaid.client.gui.elements.UILabel;
 
 import java.awt.*;
-import java.util.List;
 
 public class UIPage extends UIElement {
     protected final UILabel title;

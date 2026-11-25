@@ -1,6 +1,6 @@
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-package com.mastermarisa.solmaid.utils;
+package com.mastermarisa.solmaid.entity;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 

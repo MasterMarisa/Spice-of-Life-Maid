@@ -1,14 +1,14 @@
 package com.mastermarisa.solmaid.compat.jade;
 
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.ModList;
 
-public class JadeCompats {
+public class JadeCompat {
     public static final boolean LOADED = ModList.get().isLoaded("jade");
 
     public static void register() {
         if (LOADED) {
-            NeoForge.EVENT_BUS.register(OnAddJadeInfo.class);
+            MinecraftForge.EVENT_BUS.register(OnAddJadeInfo.class);
         }
     }
 }

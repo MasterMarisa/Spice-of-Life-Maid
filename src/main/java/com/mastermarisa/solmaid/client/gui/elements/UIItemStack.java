@@ -40,7 +40,7 @@ public class UIItemStack extends UIElement {
             if (!tooltip.isEmpty()) {
                 this.renderTooltip(graphics, this.itemStack, tooltip, mouseX, mouseY);
             } else {
-                List<Component> lines = this.itemStack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
+                List<Component> lines = this.itemStack.getTooltipLines(mc.player, mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
                 this.renderTooltip(graphics, this.itemStack, lines, mouseX, mouseY);
             }
         }

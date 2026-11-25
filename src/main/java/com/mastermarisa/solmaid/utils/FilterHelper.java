@@ -36,12 +36,10 @@ public class FilterHelper {
                 ResourceLocation location = ResourceLocation.tryParse(str.substring(1));
                 if (location == null) continue;
                 blacklistTags.add(TagKey.create(Registries.ITEM, location));
-                Debug.Log("TAG ADDED");
             } else {
                 ResourceLocation location = ResourceLocation.tryParse(str);
                 if (location == null) continue;
-                blacklistItems.add(BuiltInRegistries.ITEM.get(location));
-                Debug.Log("ITEM ADDED");
+                blacklistItems.add(EncodeUtils.decode(location));
             }
         }
         initialized = true;

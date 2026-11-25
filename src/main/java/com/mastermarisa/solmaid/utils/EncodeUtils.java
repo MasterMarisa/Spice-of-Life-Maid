@@ -8,10 +8,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.concurrent.ConcurrentSkipListSet;
 
 public class EncodeUtils {
@@ -31,18 +30,16 @@ public class EncodeUtils {
     }
 
     public static ResourceLocation encode(Item item){
-        return BuiltInRegistries.ITEM.getKey(item);
+        return ForgeRegistries.ITEMS.getKey(item);
     }
 
     public static ResourceLocation encode(ItemStack stack){
-        return BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return ForgeRegistries.ITEMS.getKey(stack.getItem());
     }
 
-    @Nullable
-    public static Item decode(String key){ return BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(key)); }
+    public static Item decode(String key){ return ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse(key)); }
 
-    @Nullable
     public static Item decode(ResourceLocation key){
-        return BuiltInRegistries.ITEM.get(key);
+        return ForgeRegistries.ITEMS.getValue(key);
     }
 }
