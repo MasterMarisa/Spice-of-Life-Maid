@@ -7,20 +7,12 @@ import com.mastermarisa.solmaid.logic.FoodFilter;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
-import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class Settings {
     private static final String CONFIG_FILE_NAME = SOLMaid.MOD_ID + "-server.toml";
-
-    private static final List<String> LEGACY_KEYS = List.of(
-            "hpPerMileStone", "armorPerMilestone", "attackDamagePerMilestone", "favorabilityPerMilestone");
 
     private static MilestoneTable table;
     private static Rewards rewards;
@@ -73,37 +65,13 @@ public final class Settings {
     }
 
     public static void register(IEventBus modBus) {
-        modBus.addListener((ModConfigEvent.Loading event) -> handle(event.getConfig()));
-        modBus.addListener((ModConfigEvent.Reloading event) -> handle(event.getConfig()));
+        modBus.addListener((ModConfigEvent.Loading event) -> onConfigChanged(event.getConfig()));
+        modBus.addListener((ModConfigEvent.Reloading event) -> onConfigChanged(event.getConfig()));
     }
 
-    private static void handle(ModConfig config) {
-        if (!CONFIG_FILE_NAME.equals(config.getFileName())) {
-            return;
-        }
-        invalidate();
-        backupLegacyConfig(config.getFullPath());
-    }
-
-    private static void backupLegacyConfig(@Nullable Path path) {
-        if (path == null || !Files.isReadable(path)) {
-            return;
-        }
-        try {
-            String content = Files.readString(path);
-            boolean legacy = LEGACY_KEYS.stream().anyMatch(content::contains);
-            if (!legacy) {
-                return;
-            }
-            Path backup = path.resolveSibling(path.getFileName() + ".v1.bak");
-            if (!Files.exists(backup)) {
-                Files.copy(path, backup, StandardCopyOption.COPY_ATTRIBUTES);
-            }
-            SOLMaid.LOGGER.warn("Found 1.x-style config keys in {}. The original file was backed up to {}.",
-                    path.getFileName(), backup.getFileName());
-            SOLMaid.LOGGER.warn("Config keys now use snake_case; see the file's comments for the new names.");
-        } catch (IOException e) {
-            SOLMaid.LOGGER.warn("Could not back up the legacy config at {}: {}", path, e.toString());
+    private static void onConfigChanged(ModConfig config) {
+        if (CONFIG_FILE_NAME.equals(config.getFileName())) {
+            invalidate();
         }
     }
 }
