@@ -9,10 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * 1.20.1 的 Forge 网络包：NeoForge 的 {@code CustomPacketPayload} + {@code StreamCodec}
- * 在这里由手工编解码的 {@link FriendlyByteBuf} 版本取代，字段与顺序保持一致。
- */
 public record OpenJournalPacket(
         List<String> recorded,
         int reached,

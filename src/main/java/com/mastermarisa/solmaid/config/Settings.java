@@ -7,20 +7,12 @@ import com.mastermarisa.solmaid.logic.FoodFilter;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
-import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class Settings {
     private static final String CONFIG_FILE_NAME = SOLMaid.MOD_ID + "-server.toml";
-
-    private static final List<String> LEGACY_KEYS = List.of(
-            "hpPerMileStone", "armorPerMilestone", "attackDamagePerMilestone", "favorabilityPerMilestone");
 
     private static MilestoneTable table;
     private static Rewards rewards;
@@ -82,28 +74,5 @@ public final class Settings {
             return;
         }
         invalidate();
-        backupLegacyConfig(config.getFullPath());
-    }
-
-    private static void backupLegacyConfig(@Nullable Path path) {
-        if (path == null || !Files.isReadable(path)) {
-            return;
-        }
-        try {
-            String content = Files.readString(path);
-            boolean legacy = LEGACY_KEYS.stream().anyMatch(content::contains);
-            if (!legacy) {
-                return;
-            }
-            Path backup = path.resolveSibling(path.getFileName() + ".v1.bak");
-            if (!Files.exists(backup)) {
-                Files.copy(path, backup, StandardCopyOption.COPY_ATTRIBUTES);
-            }
-            SOLMaid.LOGGER.warn("Found 1.x-style config keys in {}. The original file was backed up to {}.",
-                    path.getFileName(), backup.getFileName());
-            SOLMaid.LOGGER.warn("Config keys now use snake_case; see the file's comments for the new names.");
-        } catch (IOException e) {
-            SOLMaid.LOGGER.warn("Could not back up the legacy config at {}: {}", path, e.toString());
-        }
     }
 }

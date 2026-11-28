@@ -176,8 +176,6 @@ public final class FoodJournalScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // 1.20.1 的 Screen 不会自动画背景，这里按 1.21.1 的层次手动铺一遍：
-        // 背景 -> 书页内容 -> 翻页按钮 -> 物品提示。
         this.renderBackground(graphics);
         renderBook(graphics, mouseX, mouseY);
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -186,9 +184,7 @@ public final class FoodJournalScreen extends Screen {
             List<Component> lines = this.hovered.getTooltipLines(
                     this.minecraft.player,
                     this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
-            if (lines != null) {
-                graphics.renderComponentTooltip(this.font, lines, mouseX, mouseY, this.hovered);
-            }
+            graphics.renderComponentTooltip(this.font, lines, mouseX, mouseY, this.hovered);
         }
     }
 
